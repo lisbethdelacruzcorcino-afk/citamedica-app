@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Citas Médicas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-orange: #FF9B7A;
+            --secondary-orange: #FFCAB8;
+            --light-orange: #FFF0EB;
+            --dark-orange: #E8845C;
+            --accent-orange: #FFB899;
+            --text-dark: #4A3B2D;
+            --text-light: #8B7355;
+            --white: #FFFFFF;
+            --shadow: rgba(232, 132, 92, 0.15);
+            --hover-shadow: rgba(232, 132, 92, 0.25);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--light-orange) 0%, var(--secondary-orange) 50%, var(--primary-orange) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--white);
+            border-radius: 24px;
+            box-shadow: 0 32px 64px var(--shadow);
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-orange), var(--dark-orange));
+            color: var(--white);
+            padding: 32px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .auth-container {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 32px;
+            background: var(--light-orange);
+            border-radius: 16px;
+            padding: 4px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            background: none;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .auth-tab.active {
+            background: var(--white);
+            color: var(--primary-orange);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--secondary-orange);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--white);
+            color: var(--text-dark);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 4px rgba(255, 155, 122, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .error {
+            color: #E74C3C;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .error::before {
+            content: "⚠️";
+            font-size: 0.8rem;
+        }
+
+        .success {
+            color: #27AE60;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .success::before {
+            content: "✅";
+            font-size: 0.8rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--primary-orange), var(--dark-orange));
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px var(--hover-shadow);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .user-info {
+            background: var(--light-orange);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--secondary-orange);
+        }
+
+        .user-details {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-orange), var(--dark-orange));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            width: auto;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #E74C3C, #C0392B);
+            font-size: 0.9rem;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 32px;
+            background: var(--light-orange);
+            border-radius: 16px;
+            padding: 4px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            background: none;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: var(--white);
+            color: var(--primary-orange);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .tab-content {
+            display: none;
+            animation: slideInUp 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .appointments-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .appointment-card {
+            background: var(--white);
+            border: 2px solid var(--secondary-orange);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .appointment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-orange), var(--dark-orange));
+        }
+
+        .appointment-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px var(--hover-shadow);
+            border-color: var(--primary-orange);
+        }
+
+        .appointment-date {
+            font-weight: 700;
+            color: var(--primary-orange);
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .appointment-date::before {
+            content: "📅";
+            font-size: 1rem;
+        }
+
+        .appointment-doctor {
+            color: var(--text-light);
+            margin-bottom: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .appointment-doctor::before {
+            content: "👨‍⚕️";
+            font-size: 1rem;
+        }
+
+        .appointment-reason {
+            color: var(--text-dark);
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 12px;
+        }
+
+        .status-confirmed {
+            background: #D5EDDA;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #FFF3CD;
+            color: #856404;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideInUp 0.6s ease;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-light);
+            padding: 60px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .role-option {
+            padding: 20px;
+            border: 2px solid var(--secondary-orange);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+        .role-option:hover {
+            border-color: var(--primary-orange);
+            transform: translateY(-2px);
+        }
+
+        .role-option.selected {
+            border-color: var(--primary-orange);
+            background: var(--light-orange);
+        }
+
+        .role-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .role-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .role-description {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+            
+            .content {
+                padding: 24px;
+            }
+            
+            .header {
+                padding: 24px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .role-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 MediCitas</h1>
+            <p>Tu plataforma de citas médicas inteligente</p>
+        </div>
+
+        <div class="content">
+            <!-- Auth Section -->
+            <div id="authSection" class="auth-container">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="showAuthTab('login')">Iniciar Sesión</button>
+                    <button class="auth-tab" onclick="showAuthTab('register')">Registrarse</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="loginTab" class="tab-content active">
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginEmail">Correo Electrónico:</label>
+                            <input type="email" id="loginEmail" name="email" required>
+                            <div id="loginEmailError" class="error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Contraseña:</label>
+                            <input type="password" id="loginPassword" name="password" required>
+                            <div id="loginPasswordError" class="error"></div>
+                        </div>
+                        <button type="submit" class="btn">Iniciar Sesión</button>
+                        <div id="loginError" class="error" style="text-align: center; margin-top: 15px;"></div>
+                    </form>
+                </div>
+
+                <!-- Register Form -->
+                <div id="registerTab" class="tab-content">
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="registerName">Nombre Completo:</label>
+                            <input type="text" id="registerName" name="name" required>
+                            <div id="registerNameError" class="error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">Correo Electrónico:</label>
+                            <input type="email" id="registerEmail" name="email" required>
+                            <div id="registerEmailError" class="error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">Contraseña:</label>
+                            <input type="password" id="registerPassword" name="password" required>
+                            <div id="registerPasswordError" class="error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirmar Contraseña:</label>
+                            <input type="password" id="confirmPassword" name="confirmPassword" required>
+                            <div id="confirmPasswordError" class="error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de Usuario:</label>
+                            <div class="role-selector">
+                                <div class="role-option" onclick="selectRole('patient')">
+                                    <span class="role-icon">👤</span>
+                                    <div class="role-title">Paciente</div>
+                                    <div class="role-description">Agendar y gestionar citas</div>
+                                </div>
+                                <div class="role-option" onclick="selectRole('doctor')">
+                                    <span class="role-icon">👨‍⚕️</span>
+                                    <div class="role-title">Doctor</div>
+                                    <div class="role-description">Ver y gestionar citas</div>
+                                </div>
+                            </div>
+                            <input type="hidden" id="userRole" name="role" required>
+                            <div id="roleError" class="error"></div>
+                        </div>
+                        <button type="submit" class="btn">Crear Cuenta</button>
+                        <div id="registerError" class="error" style="text-align: center; margin-top: 15px;"></div>
+                        <div id="registerSuccess" class="success" style="text-align: center; margin-top: 15px;"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Main App Section -->
+            <div id="mainSection" class="hidden">
+                <div class="user-info">
+                    <div class="user-details">
+                        <div class="user-avatar" id="userAvatar"></div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-dark);" id="userName"></div>
+                            <div style="font-size: 0.9rem; color: var(--text-light);" id="userRole"></div>
+                        </div>
+                    </div>
+                    <button class="btn logout-btn" onclick="logout()">Cerrar Sesión</button>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('appointments')">Mis Citas</button>
+                    <button class="tab" onclick="showTab('newAppointment')" id="newAppointmentTabBtn">Nueva Cita</button>
+                </div>
+
+                <!-- Appointments Tab -->
+                <div id="appointmentsTab" class="tab-content active">
+                    <div class="appointments-list" id="appointmentsList">
+                        <!-- Las citas se cargarán aquí -->
+                    </div>
+                </div>
+
+                <!-- New Appointment Tab -->
+                <div id="newAppointmentTab" class="tab-content">
+                    <h3 style="margin-bottom: 24px; color: var(--text-dark);">Agendar Nueva Cita</h3>
+                    <form id="appointmentForm">
+                        <div class="form-group">
+                            <label for="appointmentDate">Fecha:</label>
+                            <input type="date" id="appointmentDate" name="date" required>
+                            <div id="dateError" class="error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointmentTime">Hora:</label>
+                            <input type="time" id="appointmentTime" name="time" required>
+                            <div id="timeError" class="error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="doctor">Doctor:</label>
+                            <select id="doctor" name="doctor" required>
+                                <option value="">Seleccione un doctor</option>
+                                <option value="Dr. García">Dr. García - Medicina General</option>
+                                <option value="Dra. López">Dra. López - Cardiología</option>
+                                <option value="Dr. Martínez">Dr. Martínez - Dermatología</option>
+                                <option value="Dra. Rodríguez">Dra. Rodríguez - Pediatría</option>
+                                <option value="Dr. Hernández">Dr. Hernández - Neurología</option>
+                                <option value="Dra. Silva">Dra. Silva - Ginecología</option>
+                            </select>
+                            <div id="doctorError" class="error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reason">Motivo de la consulta:</label>
+                            <textarea id="reason" name="reason" rows="4" required placeholder="Describa brevemente el motivo de su consulta..."></textarea>
+                            <div id="reasonError" class="error"></div>
+                        </div>
+                        <button type="submit" class="btn">Agendar Cita</button>
+                        <div id="appointmentSuccess" class="success" style="text-align: center; margin-top: 15px;"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos JSON simulada
+        const database = {
+            users: [],
+            appointments: []
+        };
+
+        // Manejo de sesión
+        let currentUser = null;
+
+        // Validaciones frontend
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function validatePassword(password) {
+            return password.length >= 8;
+        }
+
+        function validateName(name) {
+            return name.trim().length >= 2;
+        }
+
+        function validateDate(date) {
+            const today = new Date();
+            const selectedDate = new Date(date);
+            today.setHours(0, 0, 0, 0);
+            selectedDate.setHours(0, 0, 0, 0);
+            return selectedDate >= today;
+        }
+
+        function validateTime(time) {
+            const [hours, minutes] = time.split(':');
+            const hour = parseInt(hours);
+            return hour >= 8 && hour <= 18;
+        }
+
+        function emailExists(email) {
+            return database.users.some(user => user.email === email);
+        }
+
+        // Funciones de autenticación
+        function showAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            document.querySelector(`[onclick="showAuthTab('${tab}')"]`).classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+            
+            clearErrors();
+        }
+
+        function selectRole(role) {
+            document.querySelectorAll('.role-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.target.closest('.role-option').classList.add('selected');
+            document.getElementById('userRole').value = role;
+        }
+
+        function register(name, email, password, role) {
+            if (emailExists(email)) {
+                return { success: false, message: 'Este correo electrónico ya está registrado' };
+            }
+
+            const newUser = {
+                id: database.users.length + 1,
+                name: name.trim(),
+                email: email.toLowerCase(),
+                password: password, // En producción, esto debería estar hasheado
+                role: role
+            };
+
+            database.users.push(newUser);
+            return { success: true, message: 'Usuario registrado exitosamente' };
+        }
+
+        function login(email, password) {
+            const user = database.users.find(u => 
+                u.email.toLowerCase() === email.toLowerCase() && u.password === password
+            );
+            
+            if (user) {
+                currentUser = user;
+                showMainSection();
+                return true;
+            }
+            return false;
+        }
+
+        function logout() {
+            currentUser = null;
+            showAuthSection();
+            clearForms();
+        }
+
+        function showAuthSection() {
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('mainSection').classList.add('hidden');
+        }
+
+        function showMainSection() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('mainSection').classList.remove('hidden');
+            document.getElementById('mainSection').classList.add('slide-in');
+            
+            // Actualizar información del usuario
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentUser.role === 'doctor' ? 'Doctor' : 'Paciente';
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            // Ocultar pestaña "Nueva Cita" si es doctor
+            const newAppointmentTab = document.getElementById('newAppointmentTabBtn');
+            if (currentUser.role === 'doctor') {
+                newAppointmentTab.style.display = 'none';
+            } else {
+                newAppointmentTab.style.display = 'block';
+            }
+            
+            // Cargar citas
+            loadAppointments();
+        }
+
+        // Manejo de tabs principales
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'appointments') {
+                loadAppointments();
+            }
+        }
+
+        // Cargar citas del usuario
+        function loadAppointments() {
+            let appointments;
+            
+            if (currentUser.role === 'doctor') {
+                // Los doctores ven todas las citas
+                appointments = database.appointments;
+            } else {
+                // Los pacientes solo ven sus citas
+                appointments = database.appointments.filter(apt => apt.userId === currentUser.id);
+            }
+            
+            const appointmentsList = document.getElementById('appointmentsList');
+            
+            if (appointments.length === 0) {
+                appointmentsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <h3>No hay citas programadas</h3>
+                        <p>${currentUser.role === 'doctor' ? 'No hay citas en el sistema' : 'No tienes citas programadas'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            appointmentsList.innerHTML = appointments.map(apt => {
+                const user = database.users.find(u => u.id === apt.userId);
+                const patientName = user ? user.name : 'Paciente desconocido';
+                
+                return `
+                    <div class="appointment-card">
+                        <div class="appointment-date">${formatDate(apt.date)} - ${apt.time}</div>
+                        <div class="appointment-doctor">${apt.doctor}</div>
+                        ${currentUser.role === 'doctor' ? 
+                            `<div style="color: var(--text-dark); font-weight: 500; margin-bottom: 8px;">👤 Paciente: ${patientName}</div>` : 
+                            ''
+                        }
+                        <div class="appointment-reason">${apt.reason}</div>
+                        <div class="status-badge status-${apt.status}">${apt.status === 'confirmed' ? 'Confirmada' : 'Pendiente'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Formatear fecha
+        function formatDate(dateString) {
+            const date = new Date(dateString + 'T00:00:00');
+            return date.toLocaleDateString('es-ES', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // Limpiar formularios
+        function clearForms() {
+            document.querySelectorAll('form').forEach(form => form.reset());
+            document.querySelectorAll('.role-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            clearErrors();
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error, .success').forEach(el => {
+                el.textContent = '';
+            });
+        }
+
+        // Event Listeners
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const role = document.getElementById('userRole').value;
+            let hasErrors = false;
+
+            // Validación de nombre
+            if (!validateName(name)) {
+                document.getElementById('registerNameError').textContent = 'El nombre debe tener al menos 2 caracteres';
+                hasErrors = true;
+            }
+
+            // Validación de email
+            if (!validateEmail(email)) {
+                document.getElementById('registerEmailError').textContent = 'Por favor ingrese un email válido';
+                hasErrors = true;
+            } else if (emailExists(email)) {
+                document.getElementById('registerEmailError').textContent = 'Este correo electrónico ya está registrado';
+                hasErrors = true;
+            }
+
+            // Validación de contraseña
+            if (!validatePassword(password)) {
+                document.getElementById('registerPasswordError').textContent = 'La contraseña debe tener al menos 8 caracteres';
+                hasErrors = true;
+            }
+
+            // Confirmación de contraseña
+            if (password !== confirmPassword) {
+                document.getElementById('confirmPasswordError').textContent = 'Las contraseñas no coinciden';
+                hasErrors = true;
+            }
+
+            // Validación de rol
+            if (!role) {
+                document.getElementById('roleError').textContent = 'Por favor seleccione un tipo de usuario';
+                hasErrors = true;
+            }
+
+            if (hasErrors) return;
+
+            // Intentar registro
+            const result = register(name, email, password, role);
+            if (result.success) {
+                document.getElementById('registerSuccess').textContent = result.message;
+                setTimeout(() => {
+                    showAuthTab('login');
+                    document.getElementById('registerForm').reset();
+                    document.querySelectorAll('.role-option').forEach(option => {
+                        option.classList.remove('selected');
+                    });
+                }, 2000);
+            } else {
+                document.getElementById('registerError').textContent = result.message;
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            let hasErrors = false;
+
+            // Validación de email
+            if (!validateEmail(email)) {
+                document.getElementById('loginEmailError').textContent = 'Por favor ingrese un email válido';
+                hasErrors = true;
+            }
+
+            // Validación de contraseña
+            if (!validatePassword(password)) {
+                document.getElementById('loginPasswordError').textContent = 'La contraseña debe tener al menos 8 caracteres';
+                hasErrors = true;
+            }
+
+            if (hasErrors) return;
+
+            // Intentar login
+            if (login(email, password)) {
+                document.getElementById('loginError').textContent = '';
+            } else {
+                document.getElementById('loginError').textContent = 'Email o contraseña incorrectos';
+            }
+        });
+
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('appointmentTime').value;
+            const doctor = document.getElementById('doctor').value;
+            const reason = document.getElementById('reason').value;
+            let hasErrors = false;
+
+            // Validación de fecha
+            if (!validateDate(date)) {
+                document.getElementById('dateError').textContent = 'La fecha debe ser posterior a hoy';
+                hasErrors = true;
+            }
+
+            // Validación de hora
+            if (!validateTime(time)) {
+                document.getElementById('timeError').textContent = 'Seleccione una hora entre 8:00 AM y 6:00 PM';
+                hasErrors = true;
+            }
+
+            // Validación de doctor
+            if (!doctor) {
+                document.getElementById('doctorError').textContent = 'Por favor seleccione un doctor';
+                hasErrors = true;
+            }
+
+            // Validación de motivo
+            if (reason.trim().length < 10) {
+                document.getElementById('reasonError').textContent = 'El motivo debe tener al menos 10 caracteres';
+                hasErrors = true;
+            }
+
+            // Verificar conflictos de horario
+            const conflictingAppointment = database.appointments.find(apt => 
+                apt.date === date && apt.time === time && apt.doctor === doctor
+            );
+            
+            if (conflictingAppointment) {
+                document.getElementById('timeError').textContent = 'Ya existe una cita para este doctor en esta fecha y hora';
+                hasErrors = true;
+            }
+
+            if (hasErrors) return;
+
+            // Crear nueva cita
+            const newAppointment = {
+                id: database.appointments.length + 1,
+                userId: currentUser.id,
+                date: date,
+                time: time,
+                doctor: doctor,
+                reason: reason.trim(),
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+
+            database.appointments.push(newAppointment);
+            
+            document.getElementById('appointmentSuccess').textContent = '¡Cita agendada exitosamente!';
+            document.getElementById('appointmentForm').reset();
+            
+            // Cambiar a la pestaña de citas después de 2 segundos
+            setTimeout(() => {
+                showTab('appointments');
+                document.querySelector('[onclick="showTab(\'appointments\')"]').click();
+            }, 2000);
+        });
+
+        // Establecer fecha mínima como hoy
+        function setMinDate() {
+            const today = new Date();
+            const dateString = today.toISOString().split('T')[0];
+            document.getElementById('appointmentDate').min = dateString;
+        }
+
+        // Funciones de inicialización
+        function initializeApp() {
+            // Crear algunos usuarios y citas de ejemplo para demostración
+            const sampleUsers = [
+                {
+                    id: 1,
+                    name: "Dr. Carlos Mendoza",
+                    email: "carlos.mendoza@medicitas.com",
+                    password: "doctor123",
+                    role: "doctor"
+                },
+                {
+                    id: 2,
+                    name: "Ana Sofía Rivera",
+                    email: "ana.rivera@email.com",
+                    password: "paciente123",
+                    role: "patient"
+                }
+            ];
+
+            const sampleAppointments = [
+                {
+                    id: 1,
+                    userId: 2,
+                    date: "2025-08-20",
+                    time: "10:00",
+                    doctor: "Dr. García",
+                    reason: "Consulta general - revisión anual de salud preventiva",
+                    status: "confirmed",
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    userId: 2,
+                    date: "2025-08-25",
+                    time: "14:30",
+                    doctor: "Dra. López",
+                    reason: "Revisión cardiológica - seguimiento de presión arterial",
+                    status: "pending",
+                    createdAt: new Date().toISOString()
+                }
+            ];
+
+            // Solo agregar datos de ejemplo si la base de datos está vacía
+            if (database.users.length === 0) {
+                database.users = sampleUsers;
+                database.appointments = sampleAppointments;
+            }
+            
+            setMinDate();
+            showAuthSection();
+        }
+
+        // Funciones adicionales para mejorar la experiencia
+        function animateButton(button) {
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                button.style.transform = '';
+            }, 150);
+        }
+
+        // Agregar listeners para animaciones de botones
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animar botones al hacer clic
+            document.querySelectorAll('.btn, .tab, .auth-tab').forEach(button => {
+                button.addEventListener('click', function() {
+                    animateButton(this);
+                });
+            });
+
+            // Auto-resize textarea
+            const textarea = document.getElementById('reason');
+            if (textarea) {
+                textarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = this.scrollHeight + 'px';
+                });
+            }
+
+            // Inicializar aplicación
+            initializeApp();
+        });
+
+        // Funciones de utilidad para localStorage (si se desea persistencia)
+        function saveToStorage() {
+            try {
+                localStorage.setItem('mediCitasDB', JSON.stringify(database));
+            } catch (e) {
+                console.log('No se pudo guardar en localStorage');
+            }
+        }
+
+        function loadFromStorage() {
+            try {
+                const stored = localStorage.getItem('mediCitasDB');
+                if (stored) {
+                    const parsedData = JSON.parse(stored);
+                    database.users = parsedData.users || [];
+                    database.appointments = parsedData.appointments || [];
+                }
+            } catch (e) {
+                console.log('No se pudo cargar desde localStorage');
+            }
+        }
+
+        // Guardar datos automáticamente cuando se modifiquen
+        function saveData() {
+            saveToStorage();
+        }
+
+        // Modificar las funciones existentes para incluir guardado automático
+        const originalRegister = register;
+        register = function(name, email, password, role) {
+            const result = originalRegister(name, email, password, role);
+            if (result.success) {
+                saveData();
+            }
+            return result;
+        };
+
+        // Función para exportar datos (útil para desarrollo)
+        function exportData() {
+            const dataStr = JSON.stringify(database, null, 2);
+            const blob = new Blob([dataStr], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'medicitas-data.json';
+            link.click();
+        }
+
+        // Inicialización mejorada
+        function enhancedInitialize() {
+            loadFromStorage();
+            if (database.users.length === 0) {
+                // Solo agregar datos de ejemplo si no hay datos guardados
+                initializeApp();
+            } else {
+                setMinDate();
+                showAuthSection();
+            }
+        }
+
+        // Reemplazar la inicialización original
+        document.addEventListener('DOMContentLoaded', function() {
+            enhancedInitialize();
+            
+            // Event listeners adicionales
+            document.querySelectorAll('.btn, .tab, .auth-tab').forEach(button => {
+                button.addEventListener('click', function() {
+                    animateButton(this);
+                });
+            });
+
+            const textarea = document.getElementById('reason');
+            if (textarea) {
+                textarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = this.scrollHeight + 'px';
+                });
+            }
+
+            // Actualizar la función de crear citas para incluir guardado
+            const originalAppointmentSubmit = document.getElementById('appointmentForm').onsubmit;
+            document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+                // Ejecutar la lógica original...
+                // Luego guardar
+                setTimeout(() => {
+                    saveData();
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
